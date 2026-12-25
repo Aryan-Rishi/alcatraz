@@ -6,6 +6,16 @@
 
 An overlay for using bypass permissions/`--dangerously-skip-permissions` in Claude Code with Docker, Git Guardian protection, security layers, and team-safe defaults.
 
+[Project page](https://www.aryanrishi.com/projects/alcatraz)
+
+| **7** | **3** | **4 steps** |
+|:---:|:---:|:---:|
+| safeguards, each enforced somewhere different | platforms: Linux, macOS and Windows via WSL | for a recommended install (13 for full control) |
+
+## Why It Exists
+
+Coding agents are most useful when they don't stop to ask permission for every command, and most dangerous for the same reason. Alcatraz was built to address gaps in the security measures commonly used for coding agents in industry, found while working on agent security in [Cerberus](https://www.aryanrishi.com/projects/cerberus). Cerberus enforces policy in the kernel; Alcatraz makes everyday agent use safer with tools developers already have. The point is defence in depth: every layer is enforced somewhere different, so one failure doesn't open everything.
+
 ---
 
 ## Disclaimer
@@ -22,7 +32,9 @@ By using this software, you acknowledge these limitations and accept responsibil
 
 ## Table of Contents
 
+- [Why It Exists](#why-it-exists)
 - [Quick Start](#quick-start)
+- [Security Architecture](#security-architecture)
 - [What It Does](#what-it-does)
 - [Requirements](#requirements)
 - [Generated Files](#generated-files)
@@ -32,12 +44,23 @@ By using this software, you acknowledge these limitations and accept responsibil
 - [Multiple Projects](#multiple-projects)
 - [Maintenance](#maintenance)
 - [Quick Reference](#quick-reference)
-- [Security Architecture](#security-architecture)
 - [Troubleshooting](#troubleshooting)
 - [Customising the Dockerfile](#customising-the-dockerfile)
 - [Headless / Non-Interactive Mode](#headless--non-interactive-mode)
 
 ---
+
+## Quick Start
+It is recommended to install docker and git before attempting the install wizard.
+
+**Linux / macOS:**
+```bash
+./install.sh
+```
+
+**Windows:** Double-click `windowsInstall.bat` from File Explorer. This launches the wizard automatically via WSL.
+
+The wizard handles everything else — pre-flight checks, then a choice between **Recommended Install** (4 steps, sensible defaults) or **Custom Install** (13 steps, full control).
 
 ## Security Architecture
 
@@ -103,18 +126,6 @@ The mounted project directory is fully readable by Claude inside the container. 
 - **For sensitive projects**, launch with `--network none` so Claude cannot make outbound connections even if it reads local secrets.
 
 ---
-
-## Quick Start
-It is recommended to install docker and git before attempting the install wizard.
-
-**Linux / macOS:**
-```bash
-./install.sh
-```
-
-**Windows:** Double-click `windowsInstall.bat` from File Explorer. This launches the wizard automatically via WSL.
-
-The wizard handles everything else — pre-flight checks, then a choice between **Recommended Install** (4 steps, sensible defaults) or **Custom Install** (13 steps, full control).
 
 ## What It Does
 
@@ -358,6 +369,9 @@ Build different Docker images only when projects have different system-level dep
 
 ## Maintenance
 
+<details>
+<summary>Rotating the token, rebuilding the image, cleaning up</summary>
+
 ### Rotating your GitHub PAT
 
 GitHub PATs expire. When yours does:
@@ -391,7 +405,12 @@ docker image prune -f               # Remove dangling images
 docker container prune -f            # Remove stopped containers
 ```
 
+</details>
+
 ## Quick Reference
+
+<details>
+<summary>All the commands in one place</summary>
 
 ```bash
 # Build the image
@@ -424,7 +443,12 @@ ln -sf <install-dir>/alcatraz ~/.local/bin/alcatraz # Symlink launcher to PATH
 # echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 ```
 
+</details>
+
 ## Troubleshooting
+
+<details>
+<summary>Login, tokens, permissions, pushing and container problems</summary>
 
 ### `chmod: Operation not permitted` (WSL)
 
@@ -562,7 +586,12 @@ ls -la ~/.claude/
 
 If missing: `mkdir -p ~/.claude`
 
+</details>
+
 ## Customising the Dockerfile
+
+<details>
+<summary>Removing tools, adding tools, GPU images</summary>
 
 The generated Dockerfile covers web, infrastructure, and cloud CLIs. You can slim it down or extend it.
 
@@ -592,7 +621,12 @@ docker run --gpus all ...
 
 **For Flutter / React Native:** full mobile toolchains (Android SDK, emulators) are impractical in Docker. Use the container for the JS/Dart side and run device testing on the host.
 
+</details>
+
 ## Headless / Non-Interactive Mode
+
+<details>
+<summary>Using the generated files without the wizard</summary>
 
 The wizard is a one-time configuration tool. Once the files are generated, you can use them directly without the wizard for automated or scripted deployments:
 
@@ -600,3 +634,5 @@ The wizard is a one-time configuration tool. Once the files are generated, you c
 2. Store your GitHub PAT: `echo 'github_pat_...' > ~/.alcatraz-token && chmod 600 ~/.alcatraz-token`
 3. `./auth.sh` — one-time OAuth login (interactive, requires a browser)
 4. `alcatraz /path/to/project` — launch a session
+
+</details>
